@@ -31,7 +31,7 @@ footer{margin-top:28px;color:#686f7e;font-size:11px;text-align:center}
 <div class="shell">
 <header>
  <div class="brand"><div class="mark">G</div><div><strong>GOLD.AI</strong><small>AI FILM PRODUCTION STUDIO</small></div></div>
- <div class="status">● PREVIEW MODE</div>
+ <div class="status" id="serverStatus">● CONNECTING TO STUDIO</div>
 </header>
 <h1>From imagination<br>to <span class="gold">the big screen.</span></h1>
 <p class="intro">Write one scene prompt. Develop its visual identity in Image Studio, then take the same scene into Video Studio. Keep every asset in one production workspace.</p>
@@ -45,7 +45,7 @@ footer{margin-top:28px;color:#686f7e;font-size:11px;text-align:center}
    <div><label for="ratio">Aspect ratio</label><select id="ratio"><option>16:9 — Film</option><option>9:16 — Vertical</option><option>1:1 — Square</option><option>2.39:1 — CinemaScope</option></select></div>
   </div>
   <div class="btnrow"><button class="btn secondary" id="clearBtn">Clear prompt</button><button class="btn primary" id="saveBtn">Save scene prompt</button></div>
-  <div class="notice">Preview mode is active. This prototype does not send prompts to a paid AI provider or generate real media yet.</div>
+  <div class="notice">Preview mode is active. Your requests are saved by the studio backend. No paid AI provider is called and no credits are used.</div>
  </section>
  <section class="workspace">
   <div class="tabs">
@@ -59,8 +59,8 @@ footer{margin-top:28px;color:#686f7e;font-size:11px;text-align:center}
     <div><label for="imageType">What do you need?</label><select id="imageType"><option>Scene concept image</option><option>Character design</option><option>Environment / location</option><option>Storyboard frame</option><option>Costume reference</option></select></div>
     <div><label for="imageCount">Number of images</label><select id="imageCount"><option>1 image</option><option>2 images</option><option>4 images</option></select></div>
    </div>
-   <div class="btnrow"><button class="btn primary" id="imageBtn">Create image concepts</button><button class="btn secondary" id="copyImageBtn">Use master prompt</button></div>
-   <div class="stage" id="imageStage"><div><div class="empty-icon">▧</div><h3>Your visual development starts here</h3><p>Character designs, environments and cinematic concept frames will appear here after an image-generation provider is connected.</p></div></div>
+   <div class="btnrow"><button class="btn primary" id="imageBtn">Save image request</button><button class="btn secondary" id="copyImageBtn">Use master prompt</button></div>
+   <div class="stage" id="imageStage"><div><div class="empty-icon">▧</div><h3>Your visual development starts here</h3><p>Your image-generation request will be saved to the studio backend. Real image rendering will be enabled after a provider is connected.</p></div></div>
   </div>
   <div class="panel" id="videoPanel" hidden>
    <div class="panel-head"><div><div class="eyebrow">03 / MOTION PRODUCTION</div><h2>Video Studio</h2></div><span class="hint">Image-to-video · Text-to-video</span></div>
@@ -70,8 +70,8 @@ footer{margin-top:28px;color:#686f7e;font-size:11px;text-align:center}
     <div><label for="camera">Camera movement</label><select id="camera"><option>Automatic / cinematic</option><option>Slow push-in</option><option>Tracking shot</option><option>Wide establishing shot</option><option>Handheld action camera</option><option>Static tripod</option></select></div>
     <div><label for="motion">Motion intensity</label><select id="motion"><option>Natural</option><option>Subtle</option><option>Dynamic action</option><option>Epic / dramatic</option></select></div>
    </div>
-   <div class="btnrow"><button class="btn primary" id="videoBtn">Create video clip</button><button class="btn secondary" id="copyVideoBtn">Use master prompt</button></div>
-   <div class="stage" id="videoStage"><div><div class="empty-icon">▶</div><h3>Your film clips will appear here</h3><p>Send a scene prompt or selected image to a connected video-generation service to create a moving clip.</p></div></div>
+   <div class="btnrow"><button class="btn primary" id="videoBtn">Save video request</button><button class="btn secondary" id="copyVideoBtn">Use master prompt</button></div>
+   <div class="stage" id="videoStage"><div><div class="empty-icon">▶</div><h3>Your film clips will appear here</h3><p>Your video request will be saved to the studio backend. Real video rendering will be enabled after a provider is connected.</p></div></div>
   </div>
   <div class="panel" id="libraryPanel" hidden>
    <div class="panel-head"><div><div class="eyebrow">04 / PROJECT ASSETS</div><h2>Production Library</h2></div><button class="btn secondary" id="clearLibrary">Clear library</button></div>
@@ -79,7 +79,7 @@ footer{margin-top:28px;color:#686f7e;font-size:11px;text-align:center}
   </div>
  </section>
 </div>
-<footer>GOLD.AI · EARLY ACCESS PROTOTYPE · BUILT FOR CINEMATIC STORYTELLING</footer>
+<footer>GOLD.AI · AI FILM PRODUCTION STUDIO · PREVIEW MODE</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id),promptBox=$('prompt');
@@ -93,8 +93,28 @@ function showPreview(target,type,title,detail){
  addItem(type,title,detail);
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['image','video','library'].forEach(t=>$(t+'Panel').hidden=b.dataset.tab!==t);if(b.dataset.tab==='library')renderLibrary()}));
-$('imageBtn').onclick=()=>showPreview($('imageStage'),'image',$('imageType').value,$('imageCount').value+' · '+$('style').value);
-$('videoBtn').onclick=()=>showPreview($('videoStage'),'video',$('videoMode').value,$('duration').value+' · '+$('camera').value+' · '+$('motion').value);
+async function submitJob(kind){
+ const prompt=promptBox.value.trim();
+ if(!prompt){alert('Write your scene in Master Prompt first.');promptBox.focus();return}
+ const button=kind==='video' ? $('videoBtn') : $('imageBtn');
+ const stage=kind==='video' ? $('videoStage') : $('imageStage');
+ const original=button.textContent;button.disabled=true;button.textContent='Saving request…';
+ stage.innerHTML=emptyStage('◌','Sending request to studio…','Your prompt is being saved securely.');
+ const settings={style:$('style').value,aspect_ratio:$('ratio').value};
+ if(kind==='video') Object.assign(settings,{mode:$('videoMode').value,duration:$('duration').value,camera:$('camera').value,motion:$('motion').value});
+ else Object.assign(settings,{image_type:$('imageType').value,image_count:$('imageCount').value});
+ try{
+  const res=await fetch('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,prompt,settings})});
+  const data=await res.json();if(!res.ok)throw new Error(data.detail||'Request failed');
+  stage.innerHTML=`<div><div class="empty-icon">✓</div><h3>Request saved successfully</h3><p>Job ID: ${escapeHtml(data.job_id)}</p><p style="margin-top:10px;color:#c9b58e">${escapeHtml(data.message||'Preview request saved. No video or image has been rendered yet.')}</p></div>`;
+  addItem(kind,kind==='video'?'Video generation request':'Image generation request',data.job_id);
+ }catch(err){stage.innerHTML=emptyStage('!','Could not save request',escapeHtml(err.message));}
+ finally{button.disabled=false;button.textContent=original}
+}
+$('imageBtn').onclick=()=>submitJob('image');
+$('videoBtn').onclick=()=>submitJob('video');
+async function checkServer(){try{const r=await fetch('/health');const d=await r.json();$('serverStatus').textContent=d.ok?'● STUDIO ONLINE · PREVIEW MODE':'● SERVER CHECK';}catch(e){$('serverStatus').textContent='● SERVER UNAVAILABLE'}}
+checkServer();
 $('copyImageBtn').onclick=()=>alert(promptBox.value.trim()?'Image Studio is using your Master Prompt.':'Write your master prompt first.');
 $('copyVideoBtn').onclick=()=>alert(promptBox.value.trim()?'Video Studio is using your Master Prompt.':'Write your master prompt first.');
 $('saveBtn').onclick=()=>{if(!promptBox.value.trim()){alert('Write a prompt before saving.');return}addItem('prompt','Saved scene prompt',$('style').value+' · '+$('ratio').value);alert('Scene prompt saved in this browser.')};
