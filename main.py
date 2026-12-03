@@ -7,21 +7,18 @@ from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = os.getenv("DATABASE_PATH", str(BASE_DIR / "goldai.db"))
 APP_API_TOKEN = os.getenv("APP_API_TOKEN", "")
 
-app = FastAPI(title="Gold.ai API", version="0.1.0")
+app = FastAPI(title="Gold.ai API", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://prashantlamichhane08-design.github.io",
-        "http://localhost:5500",
-        "http://127.0.0.1:5500",
-    ],
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
@@ -57,9 +54,9 @@ def verify_token(authorization: str | None):
     if APP_API_TOKEN and authorization != f"Bearer {APP_API_TOKEN}":
         raise HTTPException(status_code=401, detail="Invalid or missing API token")
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def root():
-    return {"service": "Gold.ai API", "status": "online", "preview_mode": True}
+    return FileResponse(BASE_DIR / "index.html")
 
 @app.get("/health")
 def health():

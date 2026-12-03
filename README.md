@@ -1,25 +1,19 @@
-# Gold.ai — AI Film Studio website prototype
+# Gold.ai Studio dashboard update
 
-Brand name: **Gold.ai**.
+This update makes the Render service's root URL (`/`) show the Gold.ai dashboard instead of JSON. The dashboard sends Image and Video request records to the existing preview-only API at `/api/jobs`.
 
-## Current prototype
-- Shared Master Prompt
-- Separate Image Studio and Video Studio tabs
-- Production Library saved in this browser
-- Visual style, aspect ratio, image count, clip duration and camera controls
-- Responsive dark-and-gold interface
+## Install into the existing GitHub repository
+1. Open https://github.com/prashantlamichhane08-design/Gold-ai
+2. Choose **Add file → Upload files**.
+3. Upload `index.html` and the replacement `main.py` from this package into the repository root (not inside a folder).
+4. Confirm that GitHub shows the existing `main.py` will be replaced and `index.html` will be added.
+5. Commit the changes to the `main` branch.
+6. Render should detect the commit and redeploy automatically. If it does not, open the Render service and choose **Manual Deploy → Deploy latest commit**.
 
-## Preview limitation
-Buttons currently prepare and save preview requests only. They do not render real images or videos and do not call an AI provider. Real generation needs secure server-side API integrations and may require paid credits. Never put API keys in the browser HTML.
+Keep the existing Render build command and start command. The start command should run `uvicorn main:app --host 0.0.0.0 --port $PORT` if `main.py` is in the repository root.
 
-## Preview locally
-Open `index.html` in a modern browser.
-
-## Publish a free static preview
-1. Create a GitHub repository named `gold-ai`.
-2. Upload `index.html` to its root.
-3. Open Settings → Pages.
-4. Choose Deploy from a branch, select `main` and `/ (root)`, then Save.
-5. Wait for GitHub Pages to publish the website.
-
-Next stage: build the secure backend, connect image and video generation services, and add cloud media storage.
+## What this update does
+- Serves the dashboard at `/`.
+- Connects Image and Video request buttons to `POST /api/jobs`.
+- Keeps preview mode enabled. It saves prompts only; it does not generate image/video files or spend credits.
+- Leaves `/docs` and `/health` available.
